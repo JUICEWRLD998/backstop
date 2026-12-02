@@ -10,7 +10,8 @@ export const BASE_SEPOLIA = {
   oracle: "0xCC5934c45d2a12Ce6076e3dE641C747310835660",
   backstop: "0xcF1a7aA921f40F9Df0492Dc2Ba34b3E8EA5492c8",
   lltv: BigInt("770000000000000000"),
-  marketId: "0x63c511f86b34557767c7275d565a1ae4a060225712d12df9d9355d700aff6ea1",
+  marketId:
+    "0x63c511f86b34557767c7275d565a1ae4a060225712d12df9d9355d700aff6ea1",
   borrower: "0x77053d4bC65B2B5ab3343aa7F97192223e8Fc6A9",
 } as const
 
@@ -22,6 +23,8 @@ export const LASNA = {
 
 export const P0_TXS = {
   price: "0xe9d0da137870954854d636356e5ad844c25b8cd3f12b0b21d93671edca50c6c5",
-  reactive: "0x432e514ebb94fa516b13757a62c6c8cec12c90dd76e8d5a0b5a150550060c871",
-  liquidation: "0x0f242182d83a4be9440b06766e43ebfb4b7dbed3c73fd5fa5073ef86f8c3cfd4",
+  reactive:
+    "0x432e514ebb94fa516b13757a62c6c8cec12c90dd76e8d5a0b5a150550060c871",
+  liquidation:
+    "0x0f242182d83a4be9440b06766e43ebfb4b7dbed3c73fd5fa5073ef86f8c3cfd4",
 } as const
