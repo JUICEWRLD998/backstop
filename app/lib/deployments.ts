@@ -5,20 +5,20 @@ export const BASE_SEPOLIA = {
   explorer: "https://sepolia.basescan.org",
   morpho: "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
   callbackProxy: "0x476F44b11F5C942c58f4c8E3d0300E5710743585",
-  loanToken: "0xF380c5a98eF9E62bC55c3f69713f227572004279",
-  collateralToken: "0xA59422726C11db5dd8FE0A478AD41Bbe47e743C9",
-  oracle: "0xCC5934c45d2a12Ce6076e3dE641C747310835660",
-  backstop: "0xcF1a7aA921f40F9Df0492Dc2Ba34b3E8EA5492c8",
+  loanToken: "0x3da65E30d8D04230773Bc66A0275578d7b047EC7",
+  collateralToken: "0x88F7409Ce3109736200fE30B910eB0a89Beb8c19",
+  oracle: "0xF56bF17003859C13AF4004CbDbD210759EfAe9FF",
+  backstop: "0x14Bd9228F5f3D0A7845fED399470b20B7f64F882",
   lltv: BigInt("770000000000000000"),
   marketId:
-    "0x63c511f86b34557767c7275d565a1ae4a060225712d12df9d9355d700aff6ea1",
-  borrower: "0x77053d4bC65B2B5ab3343aa7F97192223e8Fc6A9",
+    "0x0f8389cb63ee366355cb9a70dbb842d628ce0d431456bee3ae5a394e1769eafd",
+  borrower: "0x514BC58748dC54a0D6e1089900d6F27C0E6CC866",
 } as const
 
 export const LASNA = {
   chainId: 5318007,
   explorer: "https://lasna.reactscan.net",
-  backstopReactive: "0xF380c5a98eF9E62bC55c3f69713f227572004279",
+  backstopReactive: "0xCC5934c45d2a12Ce6076e3dE641C747310835660",
 } as const
 
 export const P0_TXS = {
