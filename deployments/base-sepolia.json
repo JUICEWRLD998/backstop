@@ -1,0 +1,15 @@
+{
+  "chainId": 84532,
+  "rpc": "https://sepolia.base.org",
+  "morpho": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
+  "irm": "0x46415998764C29aB2a25CbeA6254146D50D22687",
+  "callbackProxy": "0x476F44b11F5C942c58f4c8E3d0300E5710743585",
+  "loanToken": "0xF380c5a98eF9E62bC55c3f69713f227572004279",
+  "collateralToken": "0xA59422726C11db5dd8FE0A478AD41Bbe47e743C9",
+  "oracle": "0xCC5934c45d2a12Ce6076e3dE641C747310835660",
+  "backstop": "0xcF1a7aA921f40F9Df0492Dc2Ba34b3E8EA5492c8",
+  "lltv": "770000000000000000",
+  "marketId": "0x63c511f86b34557767c7275d565a1ae4a060225712d12df9d9355d700aff6ea1",
+  "borrower": "0x77053d4bC65B2B5ab3343aa7F97192223e8Fc6A9",
+  "note": "P0 deployment, 2026-12-02. Superseded by later phases."
+}
