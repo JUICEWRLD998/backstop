@@ -18,17 +18,15 @@ contract DeployLasna is Script {
             vm.parseJsonAddress(json, ".irm"),
             vm.parseJsonUint(json, ".lltv")
         );
-        address[] memory borrowers = new address[](1);
-        borrowers[0] = vm.parseJsonAddress(json, ".borrower");
 
         vm.startBroadcast(vm.envUint("DEPLOYER_PRIVATE_KEY"));
         BackstopReactive reactive = new BackstopReactive{ value: 1 ether }(
             vm.parseJsonUint(json, ".chainId"),
-            params.oracle,
+            vm.parseJsonAddress(json, ".morpho"),
             vm.parseJsonAddress(json, ".backstop"),
             params,
-            borrowers,
-            1_000_000
+            400_000, // callback gas base
+            450_000 // callback gas per borrower (swap leg included)
         );
         vm.stopBroadcast();
 
