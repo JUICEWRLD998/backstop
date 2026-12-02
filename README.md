@@ -53,5 +53,5 @@ forge script script/DeployLasna.s.sol --rpc-url lasna --broadcast
 
 ## Status
 
-P0 (risk spike) passed. P1 (skeleton) in progress. Next: position mirror from Morpho events, swap leg, bonus to
+P0 (risk spike) passed. P1 (skeleton) done except the Vercel deploy. Next: position mirror from Morpho events, swap leg, bonus to
 lenders, 30-run latency benchmark against a polling keeper.
