@@ -31,6 +31,20 @@ Base Sepolia                                   Reactive Lasna
 The borrower's debt went from 1500 to 0 and the seized collateral matches Morpho's incentive formula. The price
 transaction and the liquidation are 1.4 s apart (block timestamps). Details and addresses: [`P0.md`](P0.md).
 
+## Proof of the full mechanism (P2, 2026-12-02)
+
+The reactive contract learned three borrowers from Morpho events alone (its mirror matched Morpho exactly, including
+accrued interest). A price push then produced one callback that liquidated two borrowers in swap mode with zero
+capital and supplied the bonus to a lender (0.8 s between the price block and the callback block).
+
+| Step | Chain | Transaction |
+|---|---|---|
+| Price push 2000 to 1900 | Base Sepolia | `0xe46f78174dd11b38725f132c39dae47c8619658bc10594f64b015fe2c83c1761` |
+| Reaction, 2 borrowers requested | Lasna | `0xdc0efcd0305b6887873f8eb5412f785b3f1647ce0c5eaef5502d146fcd33623a` |
+| One callback, two liquidations | Base Sepolia | `0x54ed829693ddd7e6b6ca98239878de6688c11667675833c58ea7fb89e4a70c57` |
+
+Details, addresses and limits: [`P2.md`](P2.md). `forge test` runs 23 tests on a Base Sepolia fork.
+
 ## Repository layout
 
 - `src/Backstop.sol`: destination liquidator (callback proxy only, re-checks health on Morpho).
@@ -53,5 +67,5 @@ forge script script/DeployLasna.s.sol --rpc-url lasna --broadcast
 
 ## Status
 
-P0 (risk spike) passed. P1 (skeleton) done except the Vercel deploy. Next: position mirror from Morpho events, swap leg, bonus to
-lenders, 30-run latency benchmark against a polling keeper.
+P0 (risk spike), P1 (skeleton, Vercel deploy pending) and P2 (core mechanism, see `P2.md`) are done. Next: real-data run with 30+ loops and a
+latency benchmark against a polling keeper, then the dashboard UI.
