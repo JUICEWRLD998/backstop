@@ -20,7 +20,7 @@ contract DeployLasna is Script {
         );
 
         vm.startBroadcast(vm.envUint("DEPLOYER_PRIVATE_KEY"));
-        BackstopReactive reactive = new BackstopReactive{ value: 1 ether }(
+        BackstopReactive reactive = new BackstopReactive{ value: 0.1 ether }(
             vm.parseJsonUint(json, ".chainId"),
             vm.parseJsonAddress(json, ".morpho"),
             vm.parseJsonAddress(json, ".backstop"),
