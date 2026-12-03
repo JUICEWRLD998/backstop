@@ -52,8 +52,17 @@ async function waitFilled(fromBlock: bigint, timeoutMs: number) {
   const t0 = Date.now()
   let lastCount = 0
   let stableSince = Date.now()
+  const logs: Awaited<ReturnType<typeof basePub.getLogs<(typeof backstopAbi)[0]>>> = []
+  let scanned = fromBlock - 1n
   while (Date.now() - t0 < timeoutMs) {
-    const logs = await basePub.getLogs({ address: base.backstop, event: backstopAbi[0], fromBlock, toBlock: "latest" })
+    // the public RPC caps eth_getLogs at 200 blocks (40 s of Base Sepolia), so scan forward in chunks
+    const head = await basePub.getBlockNumber()
+    while (scanned < head) {
+      const from = scanned + 1n
+      const to = from + 149n < head ? from + 149n : head
+      logs.push(...(await basePub.getLogs({ address: base.backstop, event: backstopAbi[0], fromBlock: from, toBlock: to })))
+      scanned = to
+    }
     if (logs.length !== lastCount) {
       lastCount = logs.length
       stableSince = Date.now()

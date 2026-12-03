@@ -1,0 +1,38 @@
+loop 3/6 shock 2% filled 1 callbacks 1 latency 1400 ms (prep 0 tx, 0 swaps)
+loop 4/6 shock 3% filled 1 callbacks 1 latency 2200 ms (prep 3 tx, 1 swaps)
+file:///C:/Users/fadhm/Desktop/reactive-omni-buildathon/backstop/node_modules/viem/_esm/utils/rpc/http.js:107
+                        throw new RpcRequestError({
+                              ^
+
+RpcRequestError: RPC Request failed.
+
+Status: 413
+URL: https://sepolia.base.org/
+Request body: {"method":"eth_getLogs","params":[{"address":"0x14Bd9228F5f3D0A7845fED399470b20B7f64F882","topics":["0x8799492b25a45a4a0e40e867d678fdbd505c15906b18b1681001ee76f455a6a9"],"fromBlock":"0x3fd0785","toBlock":"latest"}]}
+
+Details: eth_getLogs is limited to a 200 range
+Version: viem@2.58.8
+    at Object.request (file:///C:/Users/fadhm/Desktop/reactive-omni-buildathon/backstop/node_modules/viem/_esm/utils/rpc/http.js:107:31)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async fn (file:///C:/Users/fadhm/Desktop/reactive-omni-buildathon/backstop/node_modules/viem/_esm/clients/transports/http.js:92:25)
+    at async request (file:///C:/Users/fadhm/Desktop/reactive-omni-buildathon/backstop/node_modules/viem/_esm/clients/transports/http.js:97:45)
+    at async withRetry.delay.count.count (file:///C:/Users/fadhm/Desktop/reactive-omni-buildathon/backstop/node_modules/viem/_esm/utils/buildRequest.js:30:24)
+    at async attemptRetry (file:///C:/Users/fadhm/Desktop/reactive-omni-buildathon/backstop/node_modules/viem/_esm/utils/promise/withRetry.js:27:30) {
+  details: 'eth_getLogs is limited to a 200 range',
+  docsPath: undefined,
+  metaMessages: [
+    'Status: 413',
+    'URL: https://sepolia.base.org/',
+    'Request body: {"method":"eth_getLogs","params":[{"address":"0x14Bd9228F5f3D0A7845fED399470b20B7f64F882","topics":["0x8799492b25a45a4a0e40e867d678fdbd505c15906b18b1681001ee76f455a6a9"],"fromBlock":"0x3fd0785","toBlock":"latest"}]}'
+  ],
+  shortMessage: 'RPC Request failed.',
+  version: '2.58.8',
+  code: -32614,
+  data: undefined,
+  headers: Headers {},
+  status: 413,
+  url: 'https://sepolia.base.org/',
+  [cause]: { code: -32614, message: 'eth_getLogs is limited to a 200 range' }
+}
+
+Node.js v24.14.1
