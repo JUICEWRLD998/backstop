@@ -144,3 +144,97 @@ export async function lasnaBlockMs(blockNumber: bigint): Promise<number> {
   if (!raw) throw new Error(`lasna block ${blockNumber} not found`)
   return raw.timestampMs ? Number(BigInt(raw.timestampMs)) : Number(BigInt(raw.timestamp)) * 1000
 }
+
+/* ---------- position maintenance (used by the seeder and the loop runner) ---------- */
+
+export const POOL = "0xdf31C635012BE04b55ca0ED4E4371da39B348DA6" as Address // Uniswap v3 bCOLL/bLOAN 0.3%, P2 deployment
+export const POOL_FEE = 3000
+export const BASE_PRICE = 2000n * ORACLE_SCALE
+export const COLLATERAL_PER_BORROWER = 1n * WAD
+
+const poolAbi = parseAbi(["function slot0() view returns (uint160 sqrtPriceX96, int24, uint16, uint16, uint16, uint8, bool)"])
+const routerAbi = parseAbi([
+  "function exactInputSingle((address tokenIn, address tokenOut, uint24 fee, address recipient, uint256 amountIn, uint256 amountOutMinimum, uint160 sqrtPriceLimitX96)) returns (uint256)",
+])
+
+export type Wallet = ReturnType<typeof deployer>["wallet"]
+
+/** Pool price of one collateral token, in loan tokens (a plain number, for display and the rebalance check). */
+export async function poolPrice(): Promise<number> {
+  const [sqrtP] = await basePub.readContract({ address: POOL, abi: poolAbi, functionName: "slot0" })
+  const ratio = (Number(sqrtP) / 2 ** 96) ** 2 // token1 per token0
+  const collIsToken0 = BigInt(base.collateralToken) < BigInt(base.loanToken)
+  return collIsToken0 ? ratio : 1 / ratio
+}
+
+/** Sends a transaction and waits for it. Returns the receipt. */
+export async function send(wallet: Wallet, req: Parameters<Wallet["writeContract"]>[0]) {
+  const hash = await wallet.writeContract(req)
+  const receipt = await basePub.waitForTransactionReceipt({ hash })
+  if (receipt.status !== "success") throw new Error(`tx reverted: ${hash}`)
+  return receipt
+}
+
+export async function debtAssets(borrower: Address): Promise<{ debt: bigint; collateral: bigint }> {
+  const [m, p] = await Promise.all([
+    basePub.readContract({ address: base.morpho, abi: morphoAbi, functionName: "market", args: [base.marketId] }),
+    basePub.readContract({ address: base.morpho, abi: morphoAbi, functionName: "position", args: [base.marketId, borrower] }),
+  ])
+  const debt = (BigInt(p[1]) * (BigInt(m[2]) + 1n)) / (BigInt(m[3]) + 1_000_000n)
+  return { debt, collateral: BigInt(p[2]) }
+}
+
+/**
+ * Brings `borrower` to `ltv` (a fraction of the collateral value at the base price) with COLLATERAL_PER_BORROWER of
+ * collateral. The deployer key does the work on the borrower's behalf (the borrower authorized it once), so borrowers
+ * need no gas. Returns the transaction hashes sent.
+ */
+export async function openPosition(wallet: Wallet, borrower: Address, ltv: number): Promise<Hex[]> {
+  const hashes: Hex[] = []
+  await ensureAllowances(wallet)
+  const { debt, collateral } = await debtAssets(borrower)
+  if (collateral < COLLATERAL_PER_BORROWER) {
+    const need = COLLATERAL_PER_BORROWER - collateral
+    hashes.push((await send(wallet, { address: base.collateralToken, abi: erc20Abi, functionName: "mint", args: [wallet.account.address, need] })).transactionHash)
+    hashes.push((await send(wallet, { address: base.morpho, abi: morphoAbi, functionName: "supplyCollateral", args: [marketParams, need, borrower, "0x"] })).transactionHash)
+  }
+  const target = (COLLATERAL_PER_BORROWER * 2000n * BigInt(Math.round(ltv * 1e6))) / 1_000_000n
+  if (debt + WAD < target) {
+    hashes.push((await send(wallet, { address: base.morpho, abi: morphoAbi, functionName: "borrow", args: [marketParams, target - debt, 0n, borrower, wallet.account.address] })).transactionHash)
+  }
+  return hashes
+}
+
+/**
+ * Seized collateral is sold into the Uniswap pool and drags its price down. Buy collateral back with freshly minted
+ * loan tokens (a free mock) until the pool is back near the base oracle price, so every loop is liquidated on the same
+ * footing. Returns the number of swaps sent.
+ */
+export async function rebalancePool(wallet: Wallet, targetPrice = 1900): Promise<number> {
+  let swaps = 0
+  for (let i = 0; i < 6; i++) {
+    const p = await poolPrice()
+    if (p >= targetPrice * 0.995) break
+    const amountIn = BigInt(Math.ceil((targetPrice - p) * 400)) * WAD // ~ depth of the 1000-token pool, generous
+    await send(wallet, { address: base.loanToken, abi: erc20Abi, functionName: "mint", args: [wallet.account.address, amountIn] })
+    await send(wallet, { address: base.loanToken, abi: erc20Abi, functionName: "approve", args: [base.swapRouter, amountIn] })
+    await send(wallet, {
+      address: base.swapRouter,
+      abi: routerAbi,
+      functionName: "exactInputSingle",
+      args: [{ tokenIn: base.loanToken, tokenOut: base.collateralToken, fee: POOL_FEE, recipient: wallet.account.address, amountIn, amountOutMinimum: 0n, sqrtPriceLimitX96: 0n }],
+    })
+    swaps++
+  }
+  return swaps
+}
+
+let allowancesOk = false
+/** One-time max approvals: collateral to Morpho (supplyCollateral). Loan token approvals are per rebalance swap. */
+async function ensureAllowances(wallet: Wallet) {
+  if (allowancesOk) return
+  const allowanceAbi = parseAbi(["function allowance(address,address) view returns (uint256)"])
+  const a = await basePub.readContract({ address: base.collateralToken, abi: allowanceAbi, functionName: "allowance", args: [wallet.account.address, base.morpho] })
+  if (a < 2n ** 200n) await send(wallet, { address: base.collateralToken, abi: erc20Abi, functionName: "approve", args: [base.morpho, 2n ** 256n - 1n] })
+  allowancesOk = true
+}
