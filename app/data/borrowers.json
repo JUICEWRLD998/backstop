@@ -1,0 +1,102 @@
+[
+  {
+    "i": 0,
+    "address": "0xb4a39B9A6E92b422F113561Bd43f8400FDFE276e",
+    "targetLtv": 0.52
+  },
+  {
+    "i": 1,
+    "address": "0x521cD0dD0F599c7880F206FF264a25984ffC81b2",
+    "targetLtv": 0.5326
+  },
+  {
+    "i": 2,
+    "address": "0x74f570A04ba74Cd83eE18AfaBCb9DB0259e9c3ac",
+    "targetLtv": 0.5453
+  },
+  {
+    "i": 3,
+    "address": "0x969dc288135a838cBA38278760FB7E0227fE451D",
+    "targetLtv": 0.5579
+  },
+  {
+    "i": 4,
+    "address": "0x43Ab50C80075D811A9B944D0eC377714e20b6701",
+    "targetLtv": 0.5705
+  },
+  {
+    "i": 5,
+    "address": "0x830D8AFe508Db0d1b9699D994951B46c22cc67F9",
+    "targetLtv": 0.5832
+  },
+  {
+    "i": 6,
+    "address": "0xE294C033f06c822badD25f8a09b36Ad41b7ff78B",
+    "targetLtv": 0.5958
+  },
+  {
+    "i": 7,
+    "address": "0xf7075BEec1c185e2D0101a1ceC5a6D2a07f77fC0",
+    "targetLtv": 0.6084
+  },
+  {
+    "i": 8,
+    "address": "0x9DB4D1c9538bb272fb6395bE3643793ee663e916",
+    "targetLtv": 0.6211
+  },
+  {
+    "i": 9,
+    "address": "0xd47676675B89096794e8eFC6c91efdeE30A95727",
+    "targetLtv": 0.6337
+  },
+  {
+    "i": 10,
+    "address": "0x4418a68Df5A4a303959251Cd002504fD506381B4",
+    "targetLtv": 0.6463
+  },
+  {
+    "i": 11,
+    "address": "0x0DAC34153feA5A2ae6c046857F7FbfC276D286df",
+    "targetLtv": 0.6589
+  },
+  {
+    "i": 12,
+    "address": "0x5C5d9ade1075eE4A699cAcBC944422cf9a3060da",
+    "targetLtv": 0.6716
+  },
+  {
+    "i": 13,
+    "address": "0x4A626BbEDa3A83605e26176dfD85D998610403ce",
+    "targetLtv": 0.6842
+  },
+  {
+    "i": 14,
+    "address": "0x2cA92A15b8A1591ad3E4999ADD33f11926eDB698",
+    "targetLtv": 0.6968
+  },
+  {
+    "i": 15,
+    "address": "0xe4D1aE9542f0dE345150783c6ADDffbCD4F4E768",
+    "targetLtv": 0.7095
+  },
+  {
+    "i": 16,
+    "address": "0x3C4df1bbC028d17966E8e928b74f4e2190f6be79",
+    "targetLtv": 0.7221
+  },
+  {
+    "i": 17,
+    "address": "0xCa1Bef3290e67217935b76bc0539e6fF179f8176",
+    "targetLtv": 0.7347
+  },
+  {
+    "i": 18,
+    "address": "0xE7D10e257533E52bf89f60Af83D2f34a078Bb5AD",
+    "targetLtv": 0.7474
+  },
+  {
+    "i": 19,
+    "address": "0x19114f8c42426534382bf2B899961Ec092edBe62",
+    "targetLtv": 0.76
+  }
+]
