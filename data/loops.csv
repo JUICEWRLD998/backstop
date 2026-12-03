@@ -1,0 +1,2 @@
+loop,market,shock_pct,shock_price,filled,callbacks,gas_limit,price_tx,lasna_tx,liq_tx,price_block,liq_block,price_ms,lasna_ms,liq_ms,latency_ms,pool_price
+1,demo,2,1960.00,1,1,850000,0x3f204c51089ad09bfad1917e6dbdea406b356df610ef44aa9e7ecccbe04a7fde,0x96e9729244163e3ba65497e0bcc638e161f9bd32e1feb058b3b76aeee095d231,0x3bae8b1a1a0571b124cddf376be03925a18858d21ba98bfb5a10421b5c621aef,66912511,66912519,1796304371000,1796304370000,1796304372600,1600,1890.45

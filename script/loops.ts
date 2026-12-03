@@ -17,7 +17,7 @@ const CSV = join(here, "..", "data", "loops.csv")
 const HEADER = [
   "loop", "market", "shock_pct", "shock_price", "filled", "callbacks", "gas_limit",
   "price_tx", "lasna_tx", "liq_tx", "price_block", "liq_block",
-  "price_ms", "lasna_ms", "liq_ms", "latency_ms", "lasna_leg_ms", "pool_price",
+  "price_ms", "lasna_ms", "liq_ms", "latency_ms", "pool_price",
 ].join(",")
 
 const TOTAL = Number(process.argv[2] ?? 32)
@@ -111,7 +111,7 @@ for (let n = done; n < TOTAL; n++) {
   const row = [
     n + 1, "demo", (shock * 100).toFixed(0), (Number(shockPrice) / Number(ORACLE_SCALE)).toFixed(2), filled.length, callbacks, gasLimit,
     receipt.transactionHash, lasnaTx, liqTx, priceBlock, liqBlock,
-    priceMs, lasnaMs, liqMs, liqMs - priceMs, lasnaMs ? lasnaMs - priceMs : "", pp.toFixed(2),
+    priceMs, lasnaMs, liqMs, liqMs - priceMs, pp.toFixed(2),
   ].join(",")
   appendFileSync(CSV, row + "\n")
   console.log(`loop ${n + 1}/${TOTAL} shock ${(shock * 100).toFixed(0)}% filled ${filled.length} callbacks ${callbacks} latency ${liqMs - priceMs} ms (prep ${prep.txs} tx, ${prep.swaps} swaps)`)
