@@ -1,0 +1,15 @@
+{
+  "name": "backstop-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Seeder, loop runner, latency harness and polling baseline for Backstop (P3)",
+  "scripts": {
+    "seed": "node --env-file=.env script/seed.ts",
+    "loops": "node --env-file=.env script/loops.ts",
+    "latency": "node script/latency.ts",
+    "baseline": "node script/baseline.ts"
+  },
+  "dependencies": {
+    "viem": "^2.58.8"
+  }
+}
