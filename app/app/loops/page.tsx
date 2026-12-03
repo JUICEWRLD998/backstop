@@ -19,7 +19,7 @@ function TxLink({ href, hash, label }: { href: string; hash: string; label: stri
   return (
     <a
       href={href}
-      className="inline-flex items-center gap-1 whitespace-nowrap text-xs underline-offset-4 hover:underline"
+      className="-my-1 inline-flex items-center gap-1 whitespace-nowrap py-1 text-xs underline-offset-4 hover:underline"
       aria-label={`${label} transaction ${hash}`}
     >
       <span className="text-muted-foreground">{label}</span>
@@ -55,9 +55,11 @@ export default function LoopsPage() {
   const width = (ms: number) => `${Math.max(2, ((Math.log10(ms) - lo) / (hi - lo)) * 100)}%`
 
   return (
-    <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-8 sm:px-6">
+    <main id="main" className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-8 sm:px-6">
       <header className="flex flex-col gap-1">
-        <p className="text-xs font-medium text-muted-foreground">Recorded from chain · {summary.loops} loops</p>
+        <p className="text-xs font-medium text-muted-foreground">
+          Recorded from chain · {summary.loops} {summary.loops === 1 ? "loop" : "loops"}
+        </p>
         <h1 className="text-2xl font-semibold tracking-tight">Every loop Backstop has run</h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
           Each loop is a price push on Base Sepolia, a reaction on Lasna and a liquidation on Base Sepolia. Times are Base
@@ -68,7 +70,7 @@ export default function LoopsPage() {
       <section aria-label="Summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Median latency" value={fmtMs(summary.latency.p50)} hint={`slowest ${fmtMs(summary.latency.max)}`} />
         <Stat label="95th percentile" value={fmtMs(summary.latency.p95)} hint={`fastest ${fmtMs(summary.latency.min)}`} />
-        <Stat label="Borrowers liquidated" value={String(summary.borrowersLiquidated)} hint={`in ${summary.loops} loops`} />
+        <Stat label="Borrowers liquidated" value={String(summary.borrowersLiquidated)} hint={`in ${summary.loops} ${summary.loops === 1 ? "loop" : "loops"}`} />
         <Stat label="Bonus paid to lenders" value={`${fmt(summary.bonus)}`} hint="bLOAN, from Filled events" />
       </section>
 
@@ -92,7 +94,7 @@ export default function LoopsPage() {
         <p className="mt-4 text-xs text-muted-foreground">
           Bars use a log scale. Polling rows are a model on the same block timestamps with a phase fixed by each price
           transaction hash, not a live keeper. On Base Sepolia (about {Math.round(summary.blockMs)} ms blocks) a keeper
-          that polls every 3 blocks is faster than Backstop. Backstop&apos;s edge is coverage: it runs with no server, no key
+          that polls every 3 blocks is faster than Backstop. Backstop’s edge is coverage: it runs with no server, no key
           and no one having to be online.
         </p>
       </section>
@@ -119,7 +121,7 @@ export default function LoopsPage() {
             </li>
           ))}
         </ul>
-        <div className="hidden overflow-x-auto sm:block">
+        <div className="hidden overflow-x-auto sm:block" role="region" aria-labelledby="loops-h" tabIndex={0}>
           <table className="w-full min-w-[760px] text-sm">
             <thead>
               <tr className="border-b text-left text-xs text-muted-foreground">

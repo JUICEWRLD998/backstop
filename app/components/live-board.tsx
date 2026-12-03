@@ -11,6 +11,12 @@ import { fmt, short } from "@/lib/format"
 const POLL_MS = 2000
 const KEEP_FILLS = 8
 
+/** Totals switch to compact form (1.28B) from 10 million up, so a big market never overflows its card. */
+const totalsFormat = (v: number): { notation: "compact" | "standard"; maximumFractionDigits: number } =>
+  v >= 10_000_000 ? { notation: "compact", maximumFractionDigits: 2 } : { notation: "standard", maximumFractionDigits: 0 }
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+
 const STATUS: Record<BorrowerStatus, { label: string; chip: string; dot: string; bar: string }> = {
   healthy: { label: "Healthy", chip: "bg-success-soft text-success", dot: "bg-success", bar: "bg-success" },
   watch: { label: "Near the line", chip: "bg-warning-soft text-warning", dot: "bg-warning", bar: "bg-warning" },
@@ -49,8 +55,15 @@ function HealthBar({ health, status }: { health: number | null; status: Borrower
         />
         <span className="absolute inset-y-0 left-[20%] w-px bg-foreground/40" />
       </div>
-      <span className="w-12 text-right text-sm tabular-nums">
-        {health === null ? <span className="text-muted-foreground">n/a</span> : <NumberFlow value={health} format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }} />}
+      <span className="w-12 whitespace-nowrap text-right text-sm tabular-nums">
+        {health === null ? (
+          <span className="text-muted-foreground">n/a</span>
+        ) : health > 99 ? (
+          // A dust-sized debt gives an enormous ratio that means nothing to the reader; cap what is shown.
+          <span title={health.toLocaleString("en-US", { maximumFractionDigits: 2 })}>99+</span>
+        ) : (
+          <NumberFlow value={health} format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }} />
+        )}
       </span>
     </div>
   )
@@ -117,20 +130,20 @@ export function LiveBoard({ bonus, loopCount }: { bonus: number; loopCount: numb
           {state ? (
             <>
               <Metric label="Supplied" hint="bLOAN">
-                <NumberFlow value={state.totalSupply} format={{ maximumFractionDigits: 0 }} />
+                <NumberFlow value={state.totalSupply} format={totalsFormat(state.totalSupply)} />
               </Metric>
               <Metric label="Borrowed" hint={`${fmt(state.utilization, 1)}% utilization`}>
-                <NumberFlow value={state.totalBorrow} format={{ maximumFractionDigits: 0 }} />
+                <NumberFlow value={state.totalBorrow} format={totalsFormat(state.totalBorrow)} />
               </Metric>
               <Metric label="Oracle price" hint="bLOAN per bCOLL">
                 <NumberFlow value={state.price} format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }} />
               </Metric>
-              <Metric label="Bonus paid to lenders" hint={`across ${loopCount} recorded loops, bLOAN`}>
+              <Metric label="Bonus paid to lenders" hint={`across ${plural(loopCount, "recorded loop", "recorded loops")}, bLOAN`}>
                 <NumberFlow value={bonus} format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }} />
               </Metric>
             </>
           ) : (
-            [0, 1, 2, 3].map((i) => <div key={i} className="panel h-[104px] animate-pulse bg-secondary/60" />)
+            [0, 1, 2, 3].map((i) => <div key={i} className="panel h-[104px] animate-pulse bg-secondary/60 motion-reduce:animate-none" />)
           )}
         </section>
 
@@ -145,11 +158,15 @@ export function LiveBoard({ bonus, loopCount }: { bonus: number; loopCount: numb
               </div>
               <p className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums" aria-live="off">
                 <span aria-hidden className={`size-1.5 rounded-full ${error ? "bg-destructive" : "bg-success"}`} />
-                {error ? "Retrying" : state ? `Block ${state.block.toLocaleString("en-US")}` : "Connecting"}
+                {error ? "Retrying…" : state ? `Block ${state.block.toLocaleString("en-US")}` : "Connecting…"}
               </p>
             </div>
-            {error && !state && <p className="px-4 py-6 text-sm text-destructive">Could not read Base Sepolia: {error}. Retrying.</p>}
-            <div className="overflow-x-auto">
+            {error && !state && (
+              <p role="alert" className="px-4 py-6 text-sm text-destructive">
+                Could not read Base Sepolia ({error}). Retrying every 2 seconds…
+              </p>
+            )}
+            <div className="overflow-x-auto" role="region" aria-labelledby="borrowers-h" tabIndex={0}>
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b text-left text-xs text-muted-foreground">
@@ -162,12 +179,19 @@ export function LiveBoard({ bonus, loopCount }: { bonus: number; loopCount: numb
                   </tr>
                 </thead>
                 <tbody>
+                  {state && state.borrowers.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="px-4 py-10 text-center text-sm text-muted-foreground">
+                        No borrowers in this market yet. Positions appear here as soon as someone borrows.
+                      </td>
+                    </tr>
+                  )}
                   {state
                     ? state.borrowers.map((b) => <Row key={b.address} b={b} flippedAt={flipped[b.address]} />)
                     : Array.from({ length: 8 }, (_, i) => (
                         <tr key={i} className="border-b last:border-0">
                           <td colSpan={6} className="px-4 py-2.5">
-                            <div className="h-5 animate-pulse rounded bg-secondary/70" />
+                            <div className="h-5 animate-pulse rounded bg-secondary/70 motion-reduce:animate-none" />
                           </td>
                         </tr>
                       ))}
@@ -182,8 +206,10 @@ export function LiveBoard({ bonus, loopCount }: { bonus: number; loopCount: numb
                 Coverage
               </h2>
               <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
-                {state?.coveredCount ?? "–"}
-                <span className="text-base font-normal text-muted-foreground"> of {state?.borrowers.length ?? "–"} borrowers</span>
+                {state && state.borrowers.length === 0 ? "–" : (state?.coveredCount ?? "–")}
+                <span className="text-base font-normal text-muted-foreground">
+                  {state && state.borrowers.length === 0 ? " no borrowers yet" : ` of ${state?.borrowers.length ?? "–"} borrowers`}
+                </span>
               </p>
               <p className="mt-2 text-sm text-muted-foreground">
                 One reactive contract on Lasna mirrors these positions and watches the oracle. One liquidator on Base Sepolia
@@ -252,7 +278,7 @@ function Row({ b, flippedAt }: { b: BorrowerRow; flippedAt?: number }) {
     >
       <td className="whitespace-nowrap px-4 py-2.5">
         <span className="text-muted-foreground tabular-nums">#{String(b.index).padStart(2, "0")}</span>{" "}
-        <a className="font-mono text-xs underline-offset-4 hover:underline" href={`${BASE_SEPOLIA.explorer}/address/${b.address}`}>
+        <a className="-my-1 inline-block py-1 font-mono text-xs underline-offset-4 hover:underline" href={`${BASE_SEPOLIA.explorer}/address/${b.address}`}>
           {short(b.address)}
         </a>
       </td>
@@ -268,7 +294,7 @@ function Row({ b, flippedAt }: { b: BorrowerRow; flippedAt?: number }) {
       <td className="px-2 py-2.5">
         <StatusChip status={b.status} />
       </td>
-      <td className="hidden px-4 py-2.5 text-right md:table-cell">
+      <td className="hidden whitespace-nowrap px-4 py-2.5 text-right md:table-cell">
         {b.covered ? (
           <span className="inline-flex items-center gap-1 text-xs text-success">
             <Check className="size-3.5" aria-hidden />

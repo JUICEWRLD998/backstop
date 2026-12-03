@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import Link from "next/link"
 import { Geist, Geist_Mono } from "next/font/google"
 
@@ -16,10 +16,21 @@ export const metadata: Metadata = {
     "A reactive liquidator for Morpho Blue. Underwater loans are liquidated about two seconds after the price moves, with no server and no key, and the bonus goes to lenders.",
 }
 
+export const viewport: Viewport = {
+  themeColor: "#f9fafb",
+  colorScheme: "light",
+}
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={cn("font-sans", fontMono.variable, geist.variable)}>
       <body className="min-h-svh">
+        <a
+          href="#main"
+          className="sr-only rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-30"
+        >
+          Skip to content
+        </a>
         <header className="sticky top-0 z-20 border-b bg-background/90 backdrop-blur-sm">
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
             <div className="flex items-center gap-6">
@@ -29,7 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                     <path d="M3 13V6l5-3 5 3v7M6 13V9h4v4" strokeLinejoin="round" />
                   </svg>
                 </span>
-                Backstop
+                <span translate="no">Backstop</span>
               </Link>
               <Nav />
             </div>

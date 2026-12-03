@@ -112,6 +112,14 @@
     }
   html {
     @apply font-sans;
+    color-scheme: light;
+    scroll-padding-top: 4.5rem; /* the sticky header must not cover a focused element */
+    }
+  a, button, [role="button"] {
+    touch-action: manipulation;
+    }
+  h1, h2 {
+    text-wrap: balance;
     }
   :focus-visible {
     outline: 2px solid var(--ring);
