@@ -21,14 +21,19 @@ const HEADER = [
 ].join(",")
 
 const TOTAL = Number(process.argv[2] ?? 32)
-const SHOCKS = [0.02, 0.04, 0.06, 0.08, 0.1, 0.12, 0.03, 0.05, 0.07, 0.09, 0.11]
+// Every Lasna reaction costs REACT (about 0.01 each), so loops use small shocks that liquidate one or two of the
+// highest-LTV borrowers. POOL lists the seed indices the reactive mirror watches (see resync.ts).
+const POOL = (process.env.POOL ?? "17,18,19").split(",").map(Number)
+const SHOCKS = [0.02, 0.03, 0.02, 0.025, 0.03, 0.02]
 const { wallet } = deployer()
 
-const borrowers = JSON.parse(readFileSync(join(here, "..", "data", "borrowers.json"), "utf8")) as {
-  i: number
-  address: Address
-  targetLtv: number
-}[]
+const borrowers = (
+  JSON.parse(readFileSync(join(here, "..", "data", "borrowers.json"), "utf8")) as {
+    i: number
+    address: Address
+    targetLtv: number
+  }[]
+).filter((b) => POOL.includes(b.i))
 
 if (!existsSync(CSV)) writeFileSync(CSV, HEADER + "\n")
 const done = readFileSync(CSV, "utf8").trim().split("\n").length - 1
