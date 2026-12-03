@@ -59,10 +59,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <p className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-6 sm:px-6">
             <span>Testnet only. Tokens are mocks (bCOLL, bLOAN); positions are seeded.</span>
             <span className="flex gap-4">
-              <a className="underline-offset-4 hover:underline" href={`${BASE_SEPOLIA.explorer}/address/${BASE_SEPOLIA.backstop}`}>
+              <a className="-my-1 py-1 underline-offset-4 hover:underline" href={`${BASE_SEPOLIA.explorer}/address/${BASE_SEPOLIA.backstop}`}>
                 Backstop contract
               </a>
-              <a className="underline-offset-4 hover:underline" href={`${LASNA.explorer}/address/${LASNA.backstopReactive}`}>
+              <a className="-my-1 py-1 underline-offset-4 hover:underline" href={`${LASNA.explorer}/address/${LASNA.backstopReactive}`}>
                 Reactive contract
               </a>
             </span>

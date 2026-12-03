@@ -216,10 +216,10 @@ export function LiveBoard({ bonus, loopCount }: { bonus: number; loopCount: numb
                 does the work. No server, no key.
               </p>
               <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-                <a className="inline-flex items-center gap-0.5 text-brand underline-offset-4 hover:underline" href={`${LASNA.explorer}/address/${LASNA.backstopReactive}`}>
+                <a className="-my-1 inline-flex items-center gap-0.5 py-1 text-brand underline-offset-4 hover:underline" href={`${LASNA.explorer}/address/${LASNA.backstopReactive}`}>
                   Reactive contract <ArrowUpRight className="size-3" aria-hidden />
                 </a>
-                <a className="inline-flex items-center gap-0.5 text-brand underline-offset-4 hover:underline" href={`${BASE_SEPOLIA.explorer}/address/${BASE_SEPOLIA.backstop}`}>
+                <a className="-my-1 inline-flex items-center gap-0.5 py-1 text-brand underline-offset-4 hover:underline" href={`${BASE_SEPOLIA.explorer}/address/${BASE_SEPOLIA.backstop}`}>
                   Liquidator <ArrowUpRight className="size-3" aria-hidden />
                 </a>
               </p>
