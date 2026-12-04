@@ -20,10 +20,10 @@ nothing. Hackathon: Reactive Omni Buildathon. Track: Every Second Counts. Window
 | When was it built? | First commit 2026-12-02, latest 2026-12-04 (`git log --format='%ad %s' --date=short`). |
 | Is there a working reactive contract? | Yes: `src/BackstopReactive.sol`, deployed on Lasna at `0x656f821E50679d720DF22C728dBf833659B06d44`. |
 | Destination contract | `src/Backstop.sol`, Base Sepolia, `0x14Bd9228F5f3D0A7845fED399470b20B7f64F882`. |
-| Where are the full-loop transaction hashes? | `README.md` section "Full-loop transactions" (5 loops) and `data/loops.csv` (23 loops, 3 hashes each: price push, Lasna reaction, liquidation). |
-| Do the hashes exist on-chain? | 69 of 69 loop hashes in `data/loops.csv` resolve through `node script/latency.ts --verify`. Verified 2026-12-04. |
+| Where are the full-loop transaction hashes? | `README.md` section "Full-loop transactions" (5 loops) and `data/loops.csv` (24 loops, 3 hashes each: price push, Lasna reaction, liquidation). |
+| Do the hashes exist on-chain? | 72 of 72 loop hashes in `data/loops.csv` resolve through `node script/latency.ts --verify`. Verified 2026-12-04. |
 | Is there a demo video? | Linked at the top of `README.md` at submission. |
-| Is there a hosted UI? | Yes: https://backstop-mauve.vercel.app (Next.js app from `app/`; reads live Base Sepolia and Lasna state and shows the 23 recorded loops). Screenshots are in `README.md` and `docs/screenshots/`. |
+| Is there a hosted UI? | Yes: https://backstop-mauve.vercel.app (Next.js app from `app/`; reads live Base Sepolia and Lasna state and shows the 24 recorded loops). Screenshots are in `README.md` and `docs/screenshots/`. |
 
 ## What is real and what is staged
 
@@ -51,9 +51,9 @@ price move. Nothing has run against a real oracle, real borrowers or real DEX li
 | Latency numbers | `data/loops.csv` (block numbers and timestamps), computed by `script/latency.ts`. |
 | Polling-keeper comparison | `script/baseline.ts`. It is a model on the same block timestamps, not a live keeper. |
 
-## Measured result (23 live loops, 31 borrowers liquidated)
+## Measured result (24 live loops, 32 borrowers liquidated)
 
-Price block to liquidation block, from block timestamps: median 1.6 s, 95th percentile 1.8 s, min 0.6 s, max 2.2 s.
+Price block to liquidation block, from block timestamps: median 1.6 s, 95th percentile 2.1 s, min 0.6 s, max 2.2 s.
 A keeper polling every 3 blocks is modelled at a 0.5 s median, which is faster. The project's claim is that no keeper
 has to be hosted, funded or kept online, not that it is faster.
 
@@ -61,7 +61,7 @@ has to be hosted, funded or kept online, not that it is faster.
 
 ```shell
 forge build && forge test                         # 27 tests, forks Base Sepolia, expect 27 passed
-node script/latency.ts                            # expect: loops 23, p50 1600, p95 1800, min 600, max 2200
+node script/latency.ts                            # expect: loops 24, p50 1600, p95 2140, min 600, max 2200
 node script/latency.ts --verify                   # resolves every hash in data/loops.csv on-chain
 node --env-file=.env script/preflight.ts          # read-only health check of the live deployment (needs .env)
 ```
@@ -74,7 +74,7 @@ No private key is needed for the first three; they use public RPC endpoints (`ht
 - A polling keeper at 3-block intervals is faster. The case is "no keeper to host or fund".
 - The market, the oracle price and the borrowers are staged on testnet.
 - The reactive contract is paid in REACT per reaction and goes silent when its balance is empty. It did on the first attempt at loops 23 to 30 of a
-  planned 30. 22 loops were recorded before it, and one more after a refill, 23 in all. Cost per loop was about 0.05 REACT with 9 borrowers mirrored and about 0.2 with
+  planned 30. 22 loops were recorded before it, and two more after a refill, 24 in all. Cost per loop was about 0.05 REACT with 9 borrowers mirrored and about 0.2 with
   20 (the second figure is estimated from a balance drop, not from receipts). A production funding model is not built.
 - The 10-block cooldown is shorter than the round trip. A live storm produced two redundant callbacks. They were
   skipped by the destination's re-check and did no harm.
