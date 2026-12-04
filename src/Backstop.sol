@@ -26,7 +26,7 @@ interface IERC20Minimal {
 /// Funding of the repayment, in order: (1) swap the seized collateral through Uniswap v3 inside Morpho's liquidation
 /// callback, which needs no capital; (2) if the swap is unavailable or too small, repay from the loan-token reserve
 /// held here (reserve mode) and keep the collateral. Any loan token left over after a swap is the liquidation
-/// bonus and is supplied to Morpho on behalf of `bonusBeneficiary`, so lenders earn it.
+/// bonus and is supplied to Morpho on behalf of `bonusBeneficiary`, which earns it as a supply position (it is not split across lenders).
 contract Backstop is AbstractPayer, IMorphoLiquidateCallback {
     using MarketParamsLib for MarketParams;
 

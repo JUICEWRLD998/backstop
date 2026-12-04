@@ -13,7 +13,7 @@ const fontMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" })
 export const metadata: Metadata = {
   title: "Backstop: Morpho markets that liquidate themselves",
   description:
-    "A reactive liquidator for Morpho Blue. Underwater loans are liquidated about two seconds after the price moves, with no server and no key, and the bonus goes to lenders.",
+    "A reactive liquidator for Morpho Blue. Underwater loans are liquidated about two seconds after the price moves, with no server and no key. The bonus is supplied to one configured address.",
 }
 
 export const viewport: Viewport = {

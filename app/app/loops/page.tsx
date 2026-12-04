@@ -140,7 +140,7 @@ export default function LoopsPage() {
           hint={`in ${summary.loops} ${summary.loops === 1 ? "loop" : "loops"}`}
         />
         <Stat
-          label="Bonus paid to lenders"
+          label="Bonus supplied to beneficiary"
           value={`${fmt(summary.bonus)}`}
           hint="bLOAN, from Filled events"
         />

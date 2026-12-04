@@ -35,7 +35,7 @@ transaction and the liquidation are 1.4 s apart (block timestamps). Details and 
 
 The reactive contract learned three borrowers from Morpho events alone (its mirror matched Morpho exactly, including
 accrued interest). A price push then produced one callback that liquidated two borrowers in swap mode with zero
-capital and supplied the bonus to a lender (0.8 s between the price block and the callback block).
+capital and supplied the bonus to the configured beneficiary address (0.8 s between the price block and the callback block).
 
 | Step | Chain | Transaction |
 |---|---|---|

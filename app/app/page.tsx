@@ -16,7 +16,8 @@ export default function Page() {
         </h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
           Underwater loans in this market liquidate themselves about two seconds
-          after the price moves. The bonus goes to the market’s lenders.
+          after the price moves. The bonus is supplied to one configured address, not
+          split across lenders.
         </p>
       </header>
       <LiveBoard

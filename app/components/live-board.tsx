@@ -227,7 +227,7 @@ export function LiveBoard({
                 />
               </Metric>
               <Metric
-                label="Bonus paid to lenders"
+                label="Bonus supplied to beneficiary"
                 hint={`across ${plural(loopCount, "recorded loop", "recorded loops")}, bLOAN`}
               >
                 <NumberFlow
@@ -405,7 +405,7 @@ export function LiveBoard({
                         </a>
                       </p>
                       <p className="mt-0.5 text-muted-foreground tabular-nums">
-                        Repaid {fmt(f.repaid)} · {fmt(f.bonus)} bonus to lenders
+                        Repaid {fmt(f.repaid)} · {fmt(f.bonus)} bonus to beneficiary
                       </p>
                     </motion.li>
                   ))}
