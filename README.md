@@ -9,7 +9,7 @@ Author: Mustapha Fadhlullah, independent security researcher.
 
 | | |
 |---|---|
-| Demo video (2:02) | [`demo/backstop-demo.mp4`](demo/backstop-demo.mp4), narration and screen plan in [`demo/script.md`](demo/script.md) |
+| Demo video (2:03) | [`demo/backstop-demo.mp4`](demo/backstop-demo.mp4), narration and screen plan in [`demo/script.md`](demo/script.md) |
 | Live dashboard | https://backstop-mauve.vercel.app (reads the live testnet market; [screenshots below](#what-we-built-screenshots)) |
 | Repository | https://github.com/JUICEWRLD998/backstop (public, MIT) |
 | Reactive contract (Lasna) | `0x656f821E50679d720DF22C728dBf833659B06d44` |
