@@ -18,7 +18,7 @@ export const BASE_SEPOLIA = {
 export const LASNA = {
   chainId: 5318007,
   explorer: "https://lasna.reactscan.net",
-  backstopReactive: "0xCC5934c45d2a12Ce6076e3dE641C747310835660",
+  backstopReactive: "0x656f821E50679d720DF22C728dBf833659B06d44",
 } as const
 
 export const P0_TXS = {

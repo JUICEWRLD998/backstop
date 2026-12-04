@@ -14,8 +14,12 @@ import { dirname, join } from "node:path"
 
 const here = dirname(fileURLToPath(import.meta.url))
 
-/** REACT one loop costs, measured in P3 (5 to 10 reactions at 0.011 to 0.024 REACT; 0.05 mean, 0.13 worst). */
-export const REACT_PER_LOOP = 0.13
+/**
+ * REACT one loop costs. P3 measured 0.05 mean (0.13 worst) with 9 borrowers mirrored. With 20 mirrored, loops 14 to 22
+ * on the v3 contract used about 0.2 each (estimated from the balance drop), because every reaction scans the whole
+ * mirror. 0.25 is the planning figure for 20 borrowers; scale it with the mirrored count.
+ */
+export const REACT_PER_LOOP = 0.25
 
 export type Snapshot = {
   reactBalance: number

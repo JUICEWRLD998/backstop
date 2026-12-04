@@ -405,7 +405,8 @@ export function LiveBoard({
                         </a>
                       </p>
                       <p className="mt-0.5 text-muted-foreground tabular-nums">
-                        Repaid {fmt(f.repaid)} · {fmt(f.bonus)} bonus to beneficiary
+                        Repaid {fmt(f.repaid)} · {fmt(f.bonus)} bonus to
+                        beneficiary
                       </p>
                     </motion.li>
                   ))}

@@ -1,21 +1,17 @@
-# Next.js template
+# Backstop dashboard
 
-This is a Next.js template with shadcn/ui.
+Next.js app that shows the Backstop demo market and the recorded loops.
 
-## Adding components
+- `/` reads the live Morpho market, the oracle price and the Backstop fills from Base Sepolia through `/api/state`
+  (polled every 2 s), and the reactive contract's borrower mirror from Lasna.
+- `/loops` shows every recorded loop with its three transaction links, the latency figures and the polling comparison.
 
-To add components to your app, run the following command:
-
-```bash
-npx shadcn@latest add button
+```shell
+npm install
+npm run dev      # http://localhost:3000
+npm run build
 ```
 
-This will place the ui components in the `components` directory.
-
-## Using components
-
-To use the components in your app, import them as follows:
-
-```tsx
-import { Button } from "@/components/ui/button";
-```
+The recorded loops come from `data/loops.json`, produced from `../data/loops.csv` by
+`node --env-file=../.env ../script/export-ui.ts`. Contract addresses are copied by hand into `lib/deployments.ts`
+(the app cannot import `../deployments/*.json`); update both when a contract is redeployed.
