@@ -40,8 +40,8 @@ and wakes up the moment the price moves. It works out who is now in trouble and 
 to sell their collateral and repay the loan. The second contract double-checks with Morpho before it does anything,
 so a wrong alarm costs a little gas and nothing else. No server, no private key, no person who has to be awake.
 
-What you can see in this project: a test market with 20 borrowers, 22 recorded runs in which the price was dropped
-and Backstop liquidated the borrowers who went underwater about 1.5 seconds later, and a dashboard that shows all of
+What you can see in this project: a test market with 20 borrowers, 23 recorded runs in which the price was dropped
+and Backstop liquidated the borrowers who went underwater about 1.6 seconds later, and a dashboard that shows all of
 it with a link to every transaction.
 
 ## The problem
@@ -91,7 +91,7 @@ waits for its next event; the reactive contract acts on the next price or market
 transaction links per row (price push, Lasna reaction, liquidation). The bars compare Backstop's measured median with
 the modelled polling keepers.
 
-![Loops: median 1.5 s, 22 loops, 29 borrowers liquidated, a comparison with polling keepers, and a transaction log](docs/screenshots/loops-desktop.png)
+![Loops: median 1.6 s, 23 loops, 31 borrowers liquidated, a comparison with polling keepers, and a transaction log](docs/screenshots/loops-desktop.png)
 
 **On a phone.** The same overview at 390 px wide.
 
@@ -112,21 +112,21 @@ paying for both. With Reactive:
 
 ## Measured result
 
-22 live loops on Base Sepolia and Lasna (21 in swap mode, 1 with the swap leg disabled). One loop is a price push, a
+23 live loops on Base Sepolia and Lasna (22 in swap mode, 1 with the swap leg disabled). One loop is a price push, a
 reaction on Lasna and a liquidation on Base Sepolia. Time runs from the price block to the liquidation block, using
 block timestamps, not block counts.
 
 | | Median | 95th percentile | Min to max |
 |---|---|---|---|
-| Backstop (measured) | 1.5 s | 1.8 s | 0.6 s to 2.2 s |
+| Backstop (measured) | 1.6 s | 1.8 s | 0.6 s to 2.2 s |
 | Keeper polling every 3 blocks (modelled) | 0.5 s | 0.8 s | |
 | Keeper polling every 10 s (modelled) | 5.1 s | 9.3 s | |
-| Scanner polling every 20 min (modelled) | 7.2 min | 18.9 min | |
+| Scanner polling every 20 min (modelled) | 6.8 min | 18.7 min | |
 
 The polling rows are a model on the same block timestamps, not a live keeper. **A fast keeper beats Backstop on
 latency.** What Backstop removes is the keeper: nothing to host, no key to hold, nobody who has to be online.
 
-29 borrowers were liquidated across the 22 loops. A longer run of 30 was planned and stopped at 22 when the reactive
+31 borrowers were liquidated across the 23 loops. A longer run of 30 was planned and stopped at 22 when the reactive
 contract ran out of REACT. Loops 23 to 30 timed out and recorded nothing. The contract has since been refilled.
 Reproduce the table with `node script/latency.ts` and check every hash with `node script/latency.ts --verify`.
 
@@ -146,7 +146,7 @@ oracle, real borrowers or real DEX liquidity.
 | Contract | Chain | Address |
 |---|---|---|
 | `Backstop` | Base Sepolia | `0x14Bd9228F5f3D0A7845fED399470b20B7f64F882` |
-| `BackstopReactive` v3 (stale-price check; ran loops 13 to 22) | Lasna | `0x656f821E50679d720DF22C728dBf833659B06d44` |
+| `BackstopReactive` v3 (stale-price check; ran loops 13 to 23) | Lasna | `0x656f821E50679d720DF22C728dBf833659B06d44` |
 | `BackstopReactive` v2 (ran loops 1 to 12; no longer the configured sender) | Lasna | `0xCC5934c45d2a12Ce6076e3dE641C747310835660` |
 | `DemoOracle` | Base Sepolia | `0xF56bF17003859C13AF4004CbDbD210759EfAe9FF` |
 | Loan token / collateral token (mocks) | Base Sepolia | `0x3da65E30d8D04230773Bc66A0275578d7b047EC7` / `0x88F7409Ce3109736200fE30B910eB0a89Beb8c19` |
@@ -169,7 +169,7 @@ Each row is one loop: origin event, reaction, callback.
 | Loop 12 | `0x4ab116bc25dba0e03945901ba3769a82e436eec8d395beaf7876ec1f47f23887` | `0xf988a4de657977dd8fa3efdd25397406246e30c76b7d6bf84a73481ac83597ed` | `0xd8477c82a30e6454d54c0586fe15e03edc71c2f9efae1287470b080201906ab9` | 1.0 s |
 
 Details of the first two: [`P0.md`](P0.md), [`P2.md`](P2.md). Loop 13 in `data/loops.csv` ran with the swap leg disabled
-(see the failure paths below); loops 13 to 22 ran on the v3 contract.
+(see the failure paths below); loops 13 to 23 ran on the v3 contract.
 
 ## Failure paths
 
@@ -195,9 +195,9 @@ proxy can call `liquidateBatch`, and the mirror matches Morpho after mixed activ
 - **The market is staged.** See "What is real and what is staged".
 - **Who pays for REACT is unresolved.** Today the deployer does. A production answer, such as converting a share of
   the bonus into REACT, is not built.
-- **The reactive contract goes silent when it runs dry** (it did, at loop 23). Cost per loop was about 0.05 REACT with
+- **The reactive contract goes silent when it runs dry** (it did, on the first attempt at loops 23 to 30). Cost per loop was about 0.05 REACT with
   9 borrowers mirrored and about 0.2 REACT with 20, because each reaction scans every mirrored borrower. The second
-  figure is estimated from the balance drop over 9 loops, not from per-transaction receipts. A dry contract needs
+  figure is estimated from the balance drop over 9 loops, not from per-transaction receipts. One later loop after a refill used about 0.13 REACT (balance 0.298 to 0.172). A dry contract needs
   `coverDebt()` and a resync. Sizing: [`docs/float-sizing.md`](docs/float-sizing.md). Check before use:
   `node --env-file=.env script/preflight.ts`.
 - **The bonus goes to one configured address,** not to all lenders. Morpho has no pro-rata donation function.
