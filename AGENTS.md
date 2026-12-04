@@ -22,7 +22,7 @@ nothing. Hackathon: Reactive Omni Buildathon. Track: Every Second Counts. Window
 | Destination contract | `src/Backstop.sol`, Base Sepolia, `0x14Bd9228F5f3D0A7845fED399470b20B7f64F882`. |
 | Where are the full-loop transaction hashes? | `README.md` section "Full-loop transactions" (5 loops) and `data/loops.csv` (24 loops, 3 hashes each: price push, Lasna reaction, liquidation). |
 | Do the hashes exist on-chain? | 72 of 72 loop hashes in `data/loops.csv` resolve through `node script/latency.ts --verify`. Verified 2026-12-04. |
-| Is there a demo video? | Linked at the top of `README.md` at submission. |
+| Is there a demo video? | Yes, 2:02: `demo/backstop-demo.mp4`, with the narration and screen plan in `demo/script.md`. It shows the real dashboard and a graphic of run 24 built from `data/loops.csv`; a live capture of a loop was attempted and failed, and the video says "recorded". |
 | Is there a hosted UI? | Yes: https://backstop-mauve.vercel.app (Next.js app from `app/`; reads live Base Sepolia and Lasna state and shows the 24 recorded loops). Screenshots are in `README.md` and `docs/screenshots/`. |
 
 ## What is real and what is staged
