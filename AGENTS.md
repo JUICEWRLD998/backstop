@@ -23,7 +23,7 @@ nothing. Hackathon: Reactive Omni Buildathon. Track: Every Second Counts. Window
 | Where are the full-loop transaction hashes? | `README.md` section "Full-loop transactions" (5 loops) and `data/loops.csv` (22 loops, 3 hashes each: price push, Lasna reaction, liquidation). |
 | Do the hashes exist on-chain? | 85 of 85 hashes found across the README, `P0.md`, `P2.md`, `P3.md`, `P5.md` and `data/loops.csv`; 66 of 66 loop hashes through `node script/latency.ts --verify`. Verified 2026-12-04. |
 | Is there a demo video? | Linked at the top of `README.md` at submission. |
-| Is there a hosted UI? | No. The dashboard in `app/` runs locally. |
+| Is there a hosted UI? | Yes: https://backstop-mauve.vercel.app (Next.js app from `app/`; reads live Base Sepolia and Lasna state and shows the 22 recorded loops). Screenshots are in `README.md` and `docs/screenshots/`. |
 
 ## What is real and what is staged
 
@@ -87,4 +87,4 @@ No private key is needed for the first three; they use public RPC endpoints (`ht
 - `data/loops.csv`: one row per recorded live loop. `deployments/`: deployed addresses.
 - `docs/float-sizing.md`: REACT cost and float sizing. `docs/grace-window.md`: a design that is not built.
 - `P0.md`, `P2.md`, `P3.md`, `P5.md`: build notes per stage with transaction hashes.
-- `app/`: local Next.js dashboard. `app/AGENTS.md` is a generated Next.js template note and says nothing about Backstop.
+- `app/`: Next.js dashboard (hosted, see above). `docs/screenshots/`: images used in the README. `app/AGENTS.md` is a generated Next.js template note and says nothing about Backstop.

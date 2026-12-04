@@ -10,6 +10,7 @@ Author: Mustapha Fadhlullah, independent security researcher.
 | | |
 |---|---|
 | Demo video | _link added at submission_ |
+| Live dashboard | https://backstop-mauve.vercel.app (reads the live testnet market; [screenshots below](#what-we-built-screenshots)) |
 | Repository | https://github.com/JUICEWRLD998/backstop (public, MIT) |
 | Reactive contract (Lasna) | `0x656f821E50679d720DF22C728dBf833659B06d44` |
 | Destination contract (Base Sepolia) | `0x14Bd9228F5f3D0A7845fED399470b20B7f64F882` |
@@ -23,6 +24,25 @@ git clone https://github.com/JUICEWRLD998/backstop && cd backstop
 forge build && forge test                        # 27 tests against forked Base Sepolia; dependencies are vendored in lib/
 node script/latency.ts --verify                  # re-derives the latency table and resolves every loop hash on-chain
 ```
+
+## In plain words
+
+Think of a loan against collateral, like a pawn shop. You hand over something valuable, say 1 ETH, and borrow money
+against it. If the ETH loses value and your loan gets too big compared with it, the shop must sell your ETH quickly
+to get its money back. If nobody does that fast enough, the shop loses money. In DeFi this selling is called a
+liquidation, and the lending protocol used here is Morpho Blue.
+
+Today a bot called a keeper does it. Someone has to run that bot on a server, keep it online, and guard the wallet
+key it signs with. If it goes down, bad loans pile up.
+
+Backstop replaces the bot with a pair of smart contracts. One of them, on the Reactive network, watches the market
+and wakes up the moment the price moves. It works out who is now in trouble and tells the second contract, on Base,
+to sell their collateral and repay the loan. The second contract double-checks with Morpho before it does anything,
+so a wrong alarm costs a little gas and nothing else. No server, no private key, no person who has to be awake.
+
+What you can see in this project: a test market with 20 borrowers, 22 recorded runs in which the price was dropped
+and Backstop liquidated the borrowers who went underwater about 1.5 seconds later, and a dashboard that shows all of
+it with a link to every transaction.
 
 ## The problem
 
@@ -54,6 +74,28 @@ Base Sepolia                                          Reactive Lasna
    ├─ re-read position and price on Morpho
    └─ Morpho.liquidate() ─ callback ─▶ Uniswap v3 swap (or reserve) ─▶ bonus supplied to the beneficiary
 ```
+
+## What we built (screenshots)
+
+Live at https://backstop-mauve.vercel.app. Captured 2026-12-04 from the deployed site.
+
+**Overview.** The test market, the 20 borrowers with a health bar each (below 1.00 a loan can be liquidated), whether
+the reactive contract on Lasna is mirroring each one, and a live feed of fills.
+
+![Overview: the market, 20 borrowers with health bars, coverage and live fills](docs/screenshots/dashboard-desktop.png)
+
+The status column reads live chain state, so it can show a borrower as underwater or near the line while the market
+waits for its next event; the reactive contract acts on the next price or market event it sees.
+
+**Loops.** Every recorded run: the price shock, how many borrowers were liquidated, the latency, the bonus, and three
+transaction links per row (price push, Lasna reaction, liquidation). The bars compare Backstop's measured median with
+the modelled polling keepers.
+
+![Loops: median 1.5 s, 22 loops, 29 borrowers liquidated, a comparison with polling keepers, and a transaction log](docs/screenshots/loops-desktop.png)
+
+**On a phone.** The same overview at 390 px wide.
+
+<img src="docs/screenshots/dashboard-phone.png" alt="Overview on a phone" width="260">
 
 ## Why it needs Reactive
 
@@ -173,8 +215,9 @@ proxy can call `liquidateBatch`, and the mirror matches Morpho after mixed activ
 - `test/`: 27 fork tests against the real Morpho Blue and Uniswap v3 on Base Sepolia.
 - `script/`: deployment, seeding, the loop runner, the latency and polling-baseline harness, `preflight.ts`.
 - `deployments/`: deployed addresses. `data/`: loop records. `docs/`: sizing and design notes.
-- `app/`: Next.js dashboard that reads the live market and the recorded loops. It runs locally (`cd app && npm install &&
-  npm run dev`); there is no hosted copy.
+- `app/`: Next.js dashboard that reads the live market and the recorded loops. Hosted at https://backstop-mauve.vercel.app; to run it
+  locally: `cd app && npm install && npm run dev`.
+- `docs/screenshots/`: the images used in this README.
 - `P0.md`, `P2.md`, `P3.md`, `P5.md`: build notes with the transaction hashes for each stage.
 
 ## Deploy it yourself
