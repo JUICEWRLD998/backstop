@@ -2,6 +2,6 @@
   "chainId": 5318007,
   "rpc": "https://lasna-rpc.rnk.dev/",
   "system": "0x8888888888888888888888888888888888888888",
-  "backstopReactive": "0xCC5934c45d2a12Ce6076e3dE641C747310835660",
-  "note": "P2 deployment (v2 contract), 2026-12-02. P0 contract was 0xF380c5a98eF9E62bC55c3f69713f227572004279."
+  "backstopReactive": "0x656f821E50679d720DF22C728dBf833659B06d44",
+  "note": "P5 deployment (v3, adds StalePrice check and setMaxPriceAge), 2026-12-04. P2 v2 contract was 0xCC5934c45d2a12Ce6076e3dE641C747310835660, P0 contract was 0xF380c5a98eF9E62bC55c3f69713f227572004279."
 }

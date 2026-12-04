@@ -292,6 +292,95 @@ contract BackstopReactiveForkTest is BaseFork {
         assertEq(system.count(), 1, "interest alone made the position liquidatable");
     }
 
+    /* STALE ORACLE */
+
+    bytes32 internal constant STALE_SIG = keccak256("StalePrice(uint256,uint256,uint256)");
+
+    /// @dev Delivers `records` and returns how many StalePrice events the reactive contract emitted.
+    function _deliverCountingStale(IReactive.LogRecord[] memory records) internal returns (uint256 stale) {
+        vm.recordLogs();
+        _deliver(records);
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        for (uint256 i; i < logs.length; ++i) {
+            if (logs[i].emitter == address(reactive) && logs[i].topics[0] == STALE_SIG) ++stale;
+        }
+        vm.recordLogs();
+    }
+
+    function test_stalePriceSkipsTheScanLogsItAndResumesOnAFreshPrice() public {
+        reactive.setMaxPriceAge(1 hours);
+        _openPosition(b1, 1e18, 1500e18);
+        _sync();
+        oracle.setPrice(1900e36); // fresh push: b1 is unhealthy and is requested
+        _sync();
+        assertEq(system.count(), 1, "fresh price liquidates");
+
+        // The oracle goes quiet. Two hours later interest accrues: b1 is still unhealthy and out of cooldown, but the
+        // only price known is two hours old.
+        vm.roll(block.number + 11);
+        vm.warp(block.timestamp + 2 hours);
+        MORPHO.accrueInterest(params);
+        uint256 stale = _deliverCountingStale(_collect());
+        assertEq(stale, 1, "StalePrice logged");
+        assertEq(system.count(), 1, "no callback on a stale price");
+
+        oracle.setPrice(1899e36); // a fresh price carries a fresh timestamp
+        assertEq(_deliverCountingStale(_collect()), 0, "fresh again");
+        assertEq(system.count(), 2, "liquidations resume");
+    }
+
+    function test_priceCheckIsOffByDefault() public {
+        assertEq(reactive.maxPriceAge(), 0);
+        _openPosition(b1, 1e18, 1500e18);
+        _sync();
+        vm.warp(block.timestamp + 30 days);
+        oracle.setPrice(1900e36);
+        _sync();
+        assertEq(system.count(), 1, "without a limit nothing is treated as stale");
+    }
+
+    function test_onlyOwnerSetsMaxPriceAge() public {
+        vm.prank(address(0xBAD));
+        vm.expectRevert(BackstopReactive.NotOwner.selector);
+        reactive.setMaxPriceAge(1);
+    }
+
+    /* EVENT STORM */
+
+    /// @dev 35 borrowers go underwater at once. Each price event must produce at most one callback of at most
+    /// MAX_BATCH borrowers, every borrower must be covered within ceil(35 / MAX_BATCH) events, and the gas of the
+    /// reaction (which sets the REACT cost) must stay bounded. The measured gas feeds docs/float-sizing.md.
+    function test_eventStormStaysBoundedAndEveryBorrowerIsCovered() public {
+        uint256 total = 35;
+        for (uint256 i; i < total; ++i) {
+            _openPosition(makeAddr(string.concat("storm", vm.toString(i))), 1e18, 1500e18);
+        }
+        _sync();
+
+        uint256 covered;
+        uint256 worstGas;
+        uint256 rounds;
+        while (covered < total && rounds < 8) {
+            ++rounds;
+            vm.roll(block.number + 1); // stays inside the cooldown, so requested borrowers are not re-requested
+            oracle.setPrice(1900e36 - rounds * 1e36);
+            IReactive.LogRecord[] memory recs = _collect();
+            uint256 before = system.count();
+            uint256 g = gasleft();
+            _deliver(recs);
+            uint256 used = g - gasleft();
+            if (used > worstGas) worstGas = used;
+            assertEq(system.count(), before + 1, "exactly one callback per event");
+            (,, address[] memory batch) = this.decodeBatch(system.at(before).payload);
+            assertLe(batch.length, reactive.MAX_BATCH(), "batch cap holds");
+            covered += batch.length;
+        }
+        assertEq(covered, total, "every unhealthy borrower requested");
+        assertEq(rounds, (total + reactive.MAX_BATCH() - 1) / reactive.MAX_BATCH(), "ceil(total / MAX_BATCH) events");
+        emit log_named_uint("worst gas of one reaction in the storm", worstGas);
+        assertLt(worstGas, 3_000_000, "a reaction stays far below the block gas limit");
+    }
+
     /* ACCESS */
 
     function test_onlySystemMayReact() public {

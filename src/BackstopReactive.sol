@@ -64,6 +64,10 @@ contract BackstopReactive is AbstractReactive {
     uint256 public totalBorrowAssets;
     uint256 public totalBorrowShares;
     uint256 public price;
+    /// @notice Origin-chain timestamp of the price above (from the oracle's own PriceUpdated event).
+    uint256 public priceTimestamp;
+    /// @notice Longest age, in seconds, of a price this contract will liquidate on. Zero disables the check.
+    uint256 public maxPriceAge;
     uint256 public cursor;
     uint256 public callbacksRequested;
 
@@ -74,6 +78,9 @@ contract BackstopReactive is AbstractReactive {
     event Mirrored(uint256 indexed topic0, address indexed borrower, uint256 totalBorrowAssets, uint256 totalBorrowShares);
     event PriceSeen(uint256 price);
     event Requested(uint256 indexed originBlock, uint256 borrowers, uint64 gasLimit);
+    /// @notice A scan was skipped because the last known price is older than `maxPriceAge`. Nothing was liquidated.
+    event StalePrice(uint256 price, uint256 priceTimestamp, uint256 ageSeconds);
+    event MaxPriceAgeSet(uint256 maxPriceAge);
 
     error NotOwner();
 
@@ -139,12 +146,21 @@ contract BackstopReactive is AbstractReactive {
         totalBorrowAssets = totalBorrowAssets_;
         totalBorrowShares = totalBorrowShares_;
         price = price_;
+        priceTimestamp = block.timestamp; // the snapshot is taken now, so the seeded price counts as fresh now
         for (uint256 i; i < borrowers.length; ++i) {
             Pos storage p = _pos[borrowers[i]];
             p.collateral = collaterals[i];
             p.borrowShares = shares[i];
             _track(borrowers[i], p);
         }
+    }
+
+    /// @notice Sets the longest price age (seconds) this contract will liquidate on. Zero turns the check off. Set it
+    /// above the oracle's heartbeat (a Chainlink feed with a one hour heartbeat wants about two hours).
+    function setMaxPriceAge(uint256 maxPriceAge_) external {
+        if (msg.sender != OWNER) revert NotOwner();
+        maxPriceAge = maxPriceAge_;
+        emit MaxPriceAgeSet(maxPriceAge_);
     }
 
     /// @notice Pays outstanding fees to the system contract once the contract has REACT again.
@@ -164,8 +180,9 @@ contract BackstopReactive is AbstractReactive {
 
         if (log.contractAddress == ORACLE) {
             if (log.topic0 != TOPIC_PRICE_UPDATED) return;
-            (uint256 newPrice,) = abi.decode(log.data, (uint256, uint256));
+            (uint256 newPrice, uint256 newTimestamp) = abi.decode(log.data, (uint256, uint256));
             price = newPrice;
+            priceTimestamp = newTimestamp;
             emit PriceSeen(newPrice);
             _scan(log.blockNumber);
             return;
@@ -232,6 +249,13 @@ contract BackstopReactive is AbstractReactive {
     function _scan(uint256 originBlock) internal {
         uint256 len = _borrowers.length;
         if (len == 0 || price == 0) return;
+        // Stale price: an oracle that stopped updating (or an old log replayed) must not drive a liquidation. This also
+        // guards the interest-triggered path, which reuses the stored price.
+        uint256 maxAge = maxPriceAge;
+        if (maxAge != 0 && block.timestamp > priceTimestamp + maxAge) {
+            emit StalePrice(price, priceTimestamp, block.timestamp - priceTimestamp);
+            return;
+        }
         uint256 n = len < MAX_SCAN ? len : MAX_SCAN;
         uint256 start = cursor % len;
 
