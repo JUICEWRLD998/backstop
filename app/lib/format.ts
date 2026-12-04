@@ -8,4 +8,7 @@ export function fmtMs(ms: number): string {
 export const short = (h: string) => `${h.slice(0, 6)}…${h.slice(-4)}`
 
 export const fmt = (v: number, digits = 2) =>
-  v.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })
+  v.toLocaleString("en-US", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  })
